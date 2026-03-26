@@ -3,19 +3,32 @@ to: src/<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize'
 ---
 import { DeepPartial } from '../../../utils/types/deep-partial.type';
 import { NullableType } from '../../../utils/types/nullable.type';
-import { IPaginationOptions } from '../../../utils/types/pagination-options';
+import {
+  IFilterOptions,
+  IPaginationOptions,
+  ISortOptions,
+} from '../../../utils/types/pagination-options';
 import { <%= name %> } from '../../domain/<%= h.inflection.transform(name, ['underscore', 'dasherize']) %>';
+import { PaginationMetaDto } from '../../../utils/dto/pagination-response.dto';
+import {
+  I<%= h.inflection.transform(name, ['pluralize']) %>Filters,
+  <%= h.inflection.transform(name, ['pluralize']) %>SortField,
+} from '../../dto/find-all-<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize']) %>.dto';
 
 export abstract class <%= name %>Repository {
-  abstract create(
-    data: Omit<<%= name %>, 'id' | 'createdAt' | 'updatedAt'>,
-  ): Promise<<%= name %>>;
+  abstract create(data: Partial<<%= name %>>): Promise<<%= name %>>;
 
-  abstract findAllWithPagination({
+  abstract findManyWithPagination({
+    filterOptions,
+    sortOptions,
     paginationOptions,
+    currentUserId,
   }: {
+    filterOptions?: IFilterOptions<I<%= h.inflection.transform(name, ['pluralize']) %>Filters> | null;
+    sortOptions?: ISortOptions<<%= h.inflection.transform(name, ['pluralize']) %>SortField>;
     paginationOptions: IPaginationOptions;
-  }): Promise<<%= name %>[]>;
+    currentUserId?: string;
+  }): Promise<{ items: <%= name %>[]; meta: PaginationMetaDto }>;
 
   abstract findById(id: <%= name %>['id']): Promise<NullableType<<%= name %>>>;
 
@@ -27,4 +40,8 @@ export abstract class <%= name %>Repository {
   ): Promise<<%= name %> | null>;
 
   abstract remove(id: <%= name %>['id']): Promise<void>;
+
+  abstract restore(id: <%= name %>['id']): Promise<boolean>;
+
+  abstract hardDelete(id: <%= name %>['id']): Promise<boolean>;
 }

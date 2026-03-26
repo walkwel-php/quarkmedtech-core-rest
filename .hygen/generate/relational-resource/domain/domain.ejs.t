@@ -9,9 +9,28 @@ export class <%= name %> {
   })
   id: string;
 
+  @ApiProperty({
+    type: String,
+  })
+  title: string;
+
+  @ApiProperty({
+    type: String,
+  })
+  slug: string;
+
+  @ApiProperty({
+    type: String,
+    example: 'HR Department',
+  })
+  description: string | null;
+
   @ApiProperty()
   createdAt: Date;
 
   @ApiProperty()
   updatedAt: Date;
+
+  @ApiProperty()
+  deletedAt: Date | null;
 }

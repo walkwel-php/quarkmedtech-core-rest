@@ -4,15 +4,20 @@ to: src/<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize'
 import {
   // do not remove this comment
   Module,
+  forwardRef,
 } from '@nestjs/common';
 import { <%= h.inflection.transform(name, ['pluralize']) %>Service } from './<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize']) %>.service';
 import { <%= h.inflection.transform(name, ['pluralize']) %>Controller } from './<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize']) %>.controller';
 import { Relational<%= name %>PersistenceModule } from './infrastructure/persistence/relational/relational-persistence.module';
+import { GranularPermissionsModule } from '../granular-permissions/granular-permissions.module';
+import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 
 @Module({
   imports: [
     // do not remove this comment
     Relational<%= name %>PersistenceModule,
+    forwardRef(() => GranularPermissionsModule),
+    AuditLogsModule,
   ],
   controllers: [<%= h.inflection.transform(name, ['pluralize']) %>Controller],
   providers: [<%= h.inflection.transform(name, ['pluralize']) %>Service],
