@@ -34,6 +34,8 @@ export abstract class <%= name %>Repository {
 
   abstract findByIds(ids: <%= name %>['id'][]): Promise<<%= name %>[]>;
 
+  abstract isSlugTaken(slug: string): Promise<boolean>;
+
   abstract update(
     id: <%= name %>['id'],
     payload: DeepPartial<<%= name %>>,

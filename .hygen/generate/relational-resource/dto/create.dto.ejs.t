@@ -12,12 +12,13 @@ export class Create<%= name %>Dto {
   @IsNotEmpty()
   title: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
+    description: 'Optional slug. If omitted, it is generated from title.',
   })
   @IsString()
-  @IsNotEmpty()
-  slug: string;
+  @IsOptional()
+  slug?: string;
 
   @ApiPropertyOptional({
     type: String,

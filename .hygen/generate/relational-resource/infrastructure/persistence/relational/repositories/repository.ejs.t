@@ -89,6 +89,15 @@ export class <%= name %>RelationalRepository implements <%= name %>Repository {
     return entities.map((entity) => <%= name %>Mapper.toDomain(entity));
   }
 
+  async isSlugTaken(slug: string): Promise<boolean> {
+    const count = await this.<%= h.inflection.camelize(name, true) %>Repository.count({
+      where: { slug },
+      withDeleted: true,
+    });
+
+    return count > 0;
+  }
+
   async update(
     id: <%= name %>['id'],
     payload: Partial<<%= name %>>,

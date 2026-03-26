@@ -17,6 +17,7 @@ import {
   I<%= h.inflection.transform(name, ['pluralize']) %>Filters,
   <%= h.inflection.transform(name, ['pluralize']) %>SortField,
 } from './dto/find-all-<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize']) %>.dto';
+import { generateBaseSlug, generateUniqueSlug } from '../utils/slug.util';
 
 @Injectable()
 export class <%= h.inflection.transform(name, ['pluralize']) %>Service {
@@ -31,11 +32,20 @@ export class <%= h.inflection.transform(name, ['pluralize']) %>Service {
   ): Promise<<%= name %>> {
     void user;
 
+    const requestedSlug = create<%= name %>Dto.slug?.trim();
+    const slugSource = requestedSlug || create<%= name %>Dto.title;
+    const baseSlug = generateBaseSlug(slugSource);
+    const uniqueSlug = await generateUniqueSlug(
+      baseSlug,
+      async (candidate) => this.<%= h.inflection.camelize(name, true) %>Repository.isSlugTaken(candidate),
+    );
+
     // Do not remove comment below.
     // <creating-property />
 
     return this.<%= h.inflection.camelize(name, true) %>Repository.create({
       ...(create<%= name %>Dto as Partial<<%= name %>>),
+      slug: uniqueSlug,
       // Example default owner mapping:
       // createdBy: { id: user.id },
       // Do not remove comment below.
