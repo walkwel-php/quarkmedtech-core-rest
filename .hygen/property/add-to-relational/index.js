@@ -14,9 +14,17 @@ module.exports = {
         property: args.property,
         kind: args.kind,
         type: args.type,
+        isEnum: args.isEnum === 'true',
+        enumValues: args.enumValues || '',
+        isArray: args.isArray === 'true',
+        arrayItemType: args.arrayItemType || '',
         referenceType: args.referenceType,
         propertyInReference: args.propertyInReference,
         isAddToDto: args.isAddToDto === 'true',
+        isAddToFilters:
+          args.isAddToFilters === undefined
+            ? true
+            : args.isAddToFilters === 'true',
         isOptional: args.isOptional === 'true',
         isNullable: args.isNullable === 'true',
       });
@@ -159,7 +167,58 @@ module.exports = {
                   name: 'type',
                   message: 'Property type',
                   choices: ['string', 'number', 'boolean', 'Date'],
-                });
+                })
+                  .then(
+                    collectPromisesResults(() => {
+                      return prompter.prompt({
+                        type: 'confirm',
+                        name: 'isEnum',
+                        message: 'Is this an enum field?',
+                        initial: false,
+                      });
+                    }),
+                  )
+                  .then(
+                    collectPromisesResults((primitiveValues) => {
+                      if (!primitiveValues.isEnum) {
+                        return { enumValues: '' };
+                      }
+
+                      return prompter.prompt({
+                        type: 'input',
+                        name: 'enumValues',
+                        message:
+                          "Enum values separated by | (e.g. ACTIVE|INACTIVE)",
+                        validate: (input) => {
+                          if (!input.trim()) {
+                            return 'Enum values are required';
+                          }
+
+                          return true;
+                        },
+                        format: (input) => input.trim(),
+                      });
+                    }),
+                  )
+                  .then(
+                    collectPromisesResults(() => {
+                      return prompter.prompt({
+                        type: 'confirm',
+                        name: 'isArray',
+                        message: 'Is this an array field?',
+                        initial: false,
+                      });
+                    }),
+                  )
+                  .then(
+                    collectPromisesResults((primitiveValues) => {
+                      if (!primitiveValues.isArray) {
+                        return { arrayItemType: '' };
+                      }
+
+                      return { arrayItemType: primitiveValues.type };
+                    }),
+                  );
               }),
             );
         }),
@@ -170,6 +229,20 @@ module.exports = {
             type: 'confirm',
             name: 'isAddToDto',
             message: 'Add to DTO?',
+            initial: true,
+          });
+        }),
+      )
+      .then(
+        collectPromisesResults((values) => {
+          if (values.kind !== 'primitive') {
+            return { isAddToFilters: false };
+          }
+
+          return prompter.prompt({
+            type: 'confirm',
+            name: 'isAddToFilters',
+            message: 'Add to list filters?',
             initial: true,
           });
         }),
@@ -201,6 +274,14 @@ module.exports = {
 
     if (!result.propertyInReference) {
       result.propertyInReference = '';
+    }
+
+    if (!result.enumValues) {
+      result.enumValues = '';
+    }
+
+    if (!result.arrayItemType) {
+      result.arrayItemType = result.type;
     }
 
     if (

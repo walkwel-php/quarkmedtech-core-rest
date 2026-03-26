@@ -5,8 +5,27 @@ after: export class <%= name %>Entity
 ---
 
 <% if (kind === 'primitive') { -%>
+  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
   @Column({
     nullable: <%= isNullable %>,
+    <% if (isEnum && enumList.length > 0) { -%>
+    type: 'enum',
+    enum: [<%= enumList.map((v) => `'${v}'`).join(', ') %>],
+    array: <%= isArray %>,
+    <% } else if (isArray) { -%>
+    type:
+      <% if (type === 'string') { -%>
+        'text',
+      <% } else if (type === 'number') { -%>
+        'int',
+      <% } else if (type === 'boolean') { -%>
+        'boolean',
+      <% } else if (type === 'Date') { -%>
+        'timestamp',
+      <% } -%>
+    array: true,
+    <% } else { -%>
     type:
       <% if (type === 'string') { -%>
         String,
@@ -17,6 +36,7 @@ after: export class <%= name %>Entity
       <% } else if (type === 'Date') { -%>
         Date,
       <% } -%>
+    <% } -%>
   })
 <% } -%>
 
@@ -56,7 +76,7 @@ after: export class <%= name %>Entity
 <% } else if (kind === 'duplication') { -%>
   <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <%= type %>Entity<% if (referenceType === 'oneToMany' || referenceType === 'manyToMany') { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
 <% } else { -%>
-  <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <%= type %> <% if (isNullable) { -%> | null<% } -%>;
+  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
+  <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <% if (isEnum && enumLiteral) { -%><%= enumLiteral %><% } else { -%><%= type %><% } -%><% if (isArray) { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
 <% } -%>
-
-

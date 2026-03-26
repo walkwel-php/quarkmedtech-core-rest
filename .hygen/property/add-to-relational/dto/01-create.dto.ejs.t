@@ -5,9 +5,17 @@ after: export class Create<%= name %>Dto
 ---
 
 <% if (isAddToDto) { -%>
+  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
   @ApiProperty({
     required: <%= !(isOptional || isNullable) %>,
-    type: () => 
+    <% if (kind === 'primitive' && isEnum && enumList.length > 0) { -%>
+    enum: [<%= enumList.map((v) => `'${v}'`).join(', ') %>],
+    <% } -%>
+    <% if (kind === 'primitive' && isArray) { -%>
+    isArray: true,
+    <% } -%>
+    type: () =>
       <% if (kind === 'primitive') { -%>
         <% if (type === 'string') { -%>
           String,
@@ -33,15 +41,35 @@ after: export class Create<%= name %>Dto
     @IsOptional()
   <% } -%>
   <% if (kind === 'primitive') { -%>
+    <% if (isArray) { -%>
+      @IsArray()
+    <% } -%>
+    <% if (isEnum && enumList.length > 0) { -%>
+      @IsEnum([<%= enumList.map((v) => `'${v}'`).join(', ') %>], { each: <%= isArray %> })
+    <% } -%>
     <% if (type === 'string') { -%>
-      @IsString()
+      <% if (!isEnum) { -%>
+        @IsString(<% if (isArray) { -%>{ each: true }<% } -%>)
+      <% } -%>
     <% } else if (type === 'number') { -%>
-      @IsNumber()
+      <% if (isArray) { -%>
+        @IsNumber({}, { each: true })
+      <% } else { -%>
+        @IsNumber()
+      <% } -%>
     <% } else if (type === 'boolean') { -%>
-      @IsBoolean()
+      <% if (isArray) { -%>
+        @IsBoolean({ each: true })
+      <% } else { -%>
+        @IsBoolean()
+      <% } -%>
     <% } else if (type === 'Date') { -%>
       @Transform(({ value }) => new Date(value))
-      @IsDate()
+      <% if (isArray) { -%>
+        @IsDate({ each: true })
+      <% } else { -%>
+        @IsDate()
+      <% } -%>
     <% } -%>
   <% } else if (kind === 'reference' || kind === 'duplication') { -%>
     @ValidateNested()
@@ -57,5 +85,7 @@ after: export class Create<%= name %>Dto
 <% if (kind === 'reference' || kind === 'duplication') { -%>
   <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <%= type %>Dto<% if (referenceType === 'oneToMany' || referenceType === 'manyToMany') { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
 <% } else { -%>
-  <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <%= type %> <% if (isNullable) { -%> | null<% } -%>;
+  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
+  <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <% if (isEnum && enumLiteral) { -%><%= enumLiteral %><% } else { -%><%= type %><% } -%><% if (isArray) { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
 <% } -%>

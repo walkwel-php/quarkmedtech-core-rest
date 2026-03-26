@@ -5,7 +5,15 @@ after: export class <%= name %> {
 ---
 
 @ApiProperty({
-  type: () => 
+  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
+  <% if (kind === 'primitive' && isEnum && enumList.length > 0) { -%>
+  enum: [<%= enumList.map((v) => `'${v}'`).join(', ') %>],
+  <% } -%>
+  <% if (kind === 'primitive' && isArray) { -%>
+  isArray: true,
+  <% } -%>
+  type: () =>
     <% if (kind === 'primitive') { -%>
       <% if (type === 'string') { -%>
         String,
@@ -29,5 +37,7 @@ after: export class <%= name %> {
 <% if (kind === 'reference' || kind === 'duplication') { -%>
   <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <%= type %><% if (type === 'File') { -%>Type<% } -%><% if (referenceType === 'oneToMany' || referenceType === 'manyToMany') { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
 <% } else { -%>
-  <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <%= type %> <% if (isNullable) { -%> | null<% } -%>;
+  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
+  <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <% if (isEnum && enumLiteral) { -%><%= enumLiteral %><% } else { -%><%= type %><% } -%><% if (isArray) { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
 <% } -%>
