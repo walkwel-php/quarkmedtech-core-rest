@@ -5,12 +5,12 @@ after: export class Create<%= name %>Dto
 ---
 
 <% if (isAddToDto) { -%>
-  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumList = (enumValues || '').split(',').map((v) => v.trim()).filter(Boolean); -%>
   <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
   @ApiProperty({
     required: <%= !(isOptional || isNullable) %>,
     <% if (kind === 'primitive' && isEnum && enumList.length > 0) { -%>
-    enum: [<%= enumList.map((v) => `'${v}'`).join(', ') %>],
+    enum: [<%- enumList.map((v) => `'${v}'`).join(', ') %>],
     <% } -%>
     <% if (kind === 'primitive' && isArray) { -%>
     isArray: true,
@@ -37,6 +37,8 @@ after: export class Create<%= name %>Dto
 <% } -%>
 
 <% if (isAddToDto) { -%>
+  <% const enumList = (enumValues || '').split(',').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
   <% if (isOptional || isNullable) { -%>
     @IsOptional()
   <% } -%>
@@ -45,7 +47,7 @@ after: export class Create<%= name %>Dto
       @IsArray()
     <% } -%>
     <% if (isEnum && enumList.length > 0) { -%>
-      @IsEnum([<%= enumList.map((v) => `'${v}'`).join(', ') %>], { each: <%= isArray %> })
+      @IsEnum([<%- enumList.map((v) => `'${v}'`).join(', ') %>], { each: <%= isArray %> })
     <% } -%>
     <% if (type === 'string') { -%>
       <% if (!isEnum) { -%>
@@ -85,7 +87,7 @@ after: export class Create<%= name %>Dto
 <% if (kind === 'reference' || kind === 'duplication') { -%>
   <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <%= type %>Dto<% if (referenceType === 'oneToMany' || referenceType === 'manyToMany') { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
 <% } else { -%>
-  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumList = (enumValues || '').split(',').map((v) => v.trim()).filter(Boolean); -%>
   <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
-  <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <% if (isEnum && enumLiteral) { -%><%= enumLiteral %><% } else { -%><%= type %><% } -%><% if (isArray) { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
+  <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <% if (isEnum && enumLiteral) { -%><%- enumLiteral %><% } else { -%><%= type %><% } -%><% if (isArray) { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
 <% } -%>

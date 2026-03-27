@@ -2,7 +2,10 @@
 to: src/<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize']) %>/dto/find-all-<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize']) %>.dto.ts
 ---
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+// prettier-ignore
+import {
+  Type,
+} from 'class-transformer';
 import { IsEnum, IsOptional } from 'class-validator';
 import { BaseQueryDto } from '../../utils/dto/base-query.dto';
 

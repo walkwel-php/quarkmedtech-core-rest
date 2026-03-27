@@ -1,14 +1,14 @@
 ---
 inject: true
 to: src/<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize']) %>/dto/find-all-<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize']) %>.dto.ts
-after: declare orderBy\?: <%= h.inflection.transform(name, ['pluralize']) %>SortField;
-skip_if: \n\s*<%= property %>\?:
+after: 'declare orderBy\?: <%= h.inflection.transform(name, [''pluralize'']) %>SortField;'
+skip_if: '\n\s*<%= property %>\?:'
 ---
 <% if (kind === 'primitive' && isAddToFilters) { -%>
-  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumList = (enumValues || '').split(',').map((v) => v.trim()).filter(Boolean); -%>
   @ApiPropertyOptional({
     <% if (isEnum && enumList.length > 0) { -%>
-    enum: [<%= enumList.map((v) => `'${v}'`).join(', ') %>],
+    enum: [<%- enumList.map((v) => `'${v}'`).join(', ') %>],
     <% } -%>
     <% if (isArray) { -%>
     isArray: true,
@@ -78,5 +78,5 @@ skip_if: \n\s*<%= property %>\?:
         : value,
   )
   <% } -%>
-  <%= property %>?: <% if (isEnum && enumList.length > 0) { -%><%= enumList.map((v) => `'${v}'`).join(' | ') %><% } else { -%><%= type %><% } -%><% if (isArray) { -%>[]<% } -%>;
+  <%= property %>?: <% if (isEnum && enumList.length > 0) { -%><%- enumList.map((v) => `'${v}'`).join(' | ') %><% } else { -%><%= type %><% } -%><% if (isArray) { -%>[]<% } -%>;
 <% } -%>

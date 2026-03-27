@@ -5,13 +5,13 @@ after: export class <%= name %>Entity
 ---
 
 <% if (kind === 'primitive') { -%>
-  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumList = (enumValues || '').split(',').map((v) => v.trim()).filter(Boolean); -%>
   <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
   @Column({
     nullable: <%= isNullable %>,
     <% if (isEnum && enumList.length > 0) { -%>
     type: 'enum',
-    enum: [<%= enumList.map((v) => `'${v}'`).join(', ') %>],
+    enum: [<%- enumList.map((v) => `'${v}'`).join(', ') %>],
     array: <%= isArray %>,
     <% } else if (isArray) { -%>
     type:
@@ -76,7 +76,7 @@ after: export class <%= name %>Entity
 <% } else if (kind === 'duplication') { -%>
   <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <%= type %>Entity<% if (referenceType === 'oneToMany' || referenceType === 'manyToMany') { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
 <% } else { -%>
-  <% const enumList = (enumValues || '').split('|').map((v) => v.trim()).filter(Boolean); -%>
+  <% const enumList = (enumValues || '').split(',').map((v) => v.trim()).filter(Boolean); -%>
   <% const enumLiteral = enumList.map((v) => `'${v}'`).join(' | '); -%>
-  <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <% if (isEnum && enumLiteral) { -%><%= enumLiteral %><% } else { -%><%= type %><% } -%><% if (isArray) { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
+  <%= property %><% if (!isAddToDto || isOptional) { -%>?<% } -%>: <% if (isEnum && enumLiteral) { -%><%- enumLiteral %><% } else { -%><%= type %><% } -%><% if (isArray) { -%>[]<% } -%> <% if (isNullable) { -%> | null<% } -%>;
 <% } -%>

@@ -1,7 +1,7 @@
 ---
 inject: true
 to: src/<%= h.inflection.transform(name, ['pluralize', 'underscore', 'dasherize']) %>/infrastructure/persistence/relational/repositories/<%= h.inflection.transform(name, ['underscore', 'dasherize']) %>.repository.ts
-before: private applySorting
+before: \/\/ \<filtering-property \/\>
 skip_if: filterOptions\.<%= property %>
 ---
 <% if (kind === 'primitive' && isAddToFilters) { -%>

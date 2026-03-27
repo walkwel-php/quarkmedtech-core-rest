@@ -171,6 +171,7 @@ export class <%= name %>RelationalRepository implements <%= name %>Repository {
         { slug: `%${filterOptions.slug}%` },
       );
     }
+    // <filtering-property />
   }
 
   private applySorting(
