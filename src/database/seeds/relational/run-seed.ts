@@ -1,4 +1,20 @@
 import { NestFactory } from '@nestjs/core';
+import { OrderlineSeedService } from './orderline/orderline-seed.service';
+
+import { OrderSeedService } from './order/order-seed.service';
+
+import { InventorytransactionSeedService } from './inventorytransaction/inventorytransaction-seed.service';
+
+import { InventoryitemSeedService } from './inventoryitem/inventoryitem-seed.service';
+
+import { MachineinstanceSeedService } from './machineinstance/machineinstance-seed.service';
+
+import { WarehouseSeedService } from './warehouse/warehouse-seed.service';
+
+import { PartmasterSeedService } from './partmaster/partmaster-seed.service';
+
+import { ClientSeedService } from './client/client-seed.service';
+
 import { FileSeedService } from './file/file-seed.service';
 import { RoleSeedService } from './role/role-seed.service';
 import { SeedModule } from './seed.module';
@@ -22,6 +38,22 @@ const runSeed = async () => {
   await app.get(ViewRayRoleSeedService).run();
   await app.get(UserRoleAssignmentSeedService).run();
   await app.get(ViewRayModulesSeedService).run();
+
+  await app.get(ClientSeedService).run();
+
+  await app.get(PartmasterSeedService).run();
+
+  await app.get(WarehouseSeedService).run();
+
+  await app.get(MachineinstanceSeedService).run();
+
+  await app.get(InventoryitemSeedService).run();
+
+  await app.get(InventorytransactionSeedService).run();
+
+  await app.get(OrderSeedService).run();
+
+  await app.get(OrderlineSeedService).run();
 
   await app.close();
 };

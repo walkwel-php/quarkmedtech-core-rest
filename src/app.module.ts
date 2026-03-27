@@ -44,8 +44,32 @@ import { GranularPermissionsModule } from './granular-permissions/granular-permi
 
 import { ViewRayModulesModule } from './view-ray-modules/view-ray-modules.module';
 
+import { ClientsModule } from './clients/clients.module';
+
+import { PartmastersModule } from './partmasters/partmasters.module';
+
+import { WarehousesModule } from './warehouses/warehouses.module';
+
+import { MachineinstancesModule } from './machineinstances/machineinstances.module';
+
+import { InventoryitemsModule } from './inventoryitems/inventoryitems.module';
+
+import { InventorytransactionsModule } from './inventorytransactions/inventorytransactions.module';
+
+import { OrdersModule } from './orders/orders.module';
+
+import { OrderlinesModule } from './orderlines/orderlines.module';
+
 @Module({
   imports: [
+    OrderlinesModule,
+    OrdersModule,
+    InventorytransactionsModule,
+    InventoryitemsModule,
+    MachineinstancesModule,
+    WarehousesModule,
+    PartmastersModule,
+    ClientsModule,
     ViewRayModulesModule,
     AuditLogsModule,
     GranularPermissionsModule,
